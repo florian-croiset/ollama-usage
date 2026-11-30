@@ -88,6 +88,12 @@ fn execute(args: &Args) -> Outcome {
             if !args.quiet {
                 show(&report, args.json);
                 if let Some(threshold) = args.alert {
+                    if outcome::nothing_to_alert_on(&report) {
+                        eprintln!(
+                            "{} --alert checked nothing: there is no quota window",
+                            "warning:".yellow().bold()
+                        );
+                    }
                     for (kind, used_pct) in outcome::reached(&report, threshold) {
                         eprintln!(
                             "{} {kind} usage at {used_pct:.1}%, threshold {threshold}%",

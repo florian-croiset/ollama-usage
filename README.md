@@ -9,13 +9,13 @@
 
 ```console
 $ ollama-usage
-Plan     free
+Plan     pro
 Monthly  [███░░░░░░░░░░░░░░░░░]   12.5%   resets in 21d 12h
-Credits  included $0.63 of $5.00 spent this cycle  ·  purchased $0.00 left
-Usage    last 30 days  ·  120 req  ·  $0.80
-           model-a       60 req  $0.40   50.0%
-           model-b       40 req  $0.30   37.5%
-           other models  20 req  $0.10   12.5%
+Credits  included $7.50 of $60.00 spent this cycle  ·  purchased $0.00 left
+Usage    last 30 days  ·  120 req  ·  $8.00
+           model-a       60 req  $4.00   50.0%
+           model-b       40 req  $3.00   37.5%
+           other models  20 req  $1.00   12.5%
 ```
 
 One API key is all it needs. Each run reads two documented endpoints and one
@@ -23,11 +23,16 @@ undocumented one:
 
 | What | Where it comes from |
 | --- | --- |
-| Monthly usage, its start and reset time (current plans) | [`/api/balance`](https://docs.ollama.com/api/balance): included credits used out of the allowance |
+| Monthly usage, its start and reset time (Pro, Max and Team) | [`/api/balance`](https://docs.ollama.com/api/balance): included credits used out of the allowance |
 | Session and weekly windows (plans from before the [2026-08-31 pricing change](https://ollama.com/blog/transparent-pricing)) | [`/api/balance`](https://docs.ollama.com/api/balance) |
 | Included and purchased credit balances | [`/api/balance`](https://docs.ollama.com/api/balance) |
 | Requests, cost and tokens, in total and for the ten most expensive models, over 24 hours, 7 days or 30 days | [`/api/usage`](https://docs.ollama.com/api/cloud-usage) |
 | Plan name | `/api/me` (undocumented, best effort, only its `Plan` field is read) |
+
+Free cloud usage ended on 2026-11-09, when free accounts switched to
+[pay as you go](https://ollama.com/pricing). Those accounts, which `/api/me`
+still calls `free`, include no monthly usage: they have no quota window, only
+purchased credits and usage.
 
 Since version 1.0 nothing is scraped from ollama.com pages and no browser cookie
 is read. Coming from 0.x? See [MIGRATING.md](MIGRATING.md).
@@ -98,6 +103,20 @@ The Python and Rust libraries read nothing on their own: pass them the key.
 | `--config PATH` | Read the configuration from `PATH`. |
 | `--debug` | Log each request, its status and duration to stderr. The key is never logged. |
 
+`--alert` only watches quota windows. A pay-as-you-go account has none, so the
+alert never fires there, and a warning on stderr says so (except with
+`--quiet`). To watch its credits, see [`alert.py`](examples/alert.py).
+
+A pay-as-you-go account shows no window:
+
+```console
+$ ollama-usage
+Plan     free
+Credits  purchased $10.00 left
+Usage    last 30 days  ·  120 req  ·  $8.00
+…
+```
+
 On a plan from before the pricing change the table shows two windows instead:
 
 ```console
@@ -106,7 +125,7 @@ Plan     pro
 Session  [███░░░░░░░░░░░░░░░░░]   12.5%   resets in 3h 0m
 Weekly   [████████░░░░░░░░░░░░]   40.0%   resets in 1d 12h
 Credits  purchased $2.50 left
-Usage    last 30 days  ·  120 req  ·  $0.80
+Usage    last 30 days  ·  120 req  ·  $8.00
 …
 ```
 
@@ -177,7 +196,7 @@ reuse one client rather than creating one per call.
 
 [`examples/`](examples/) has complete scripts: the quota windows
 ([`quota.py`](examples/quota.py)), the usage per model ([`models.py`](examples/models.py)),
-an alert on usage or on the included credits left ([`alert.py`](examples/alert.py)), and
+an alert on usage or on the credits left ([`alert.py`](examples/alert.py)), and
 polling that respects the rate limit ([`watch.py`](examples/watch.py)).
 
 ## Rust
@@ -210,7 +229,7 @@ than the package version. Fields that do not apply, or could not be read, are
 {
   "schema_version": "1.0",
   "fetched_at": "2026-01-10T12:00:00Z",
-  "plan": "free",
+  "plan": "pro",
   "windows": {
     "monthly": {
       "used_pct": 12.5,
@@ -221,7 +240,7 @@ than the package version. Fields that do not apply, or could not be read, are
     "weekly": null
   },
   "credits": {
-    "included": { "balance_usd": 4.375, "allowance_usd": 5.0, "spent_usd": 0.625 },
+    "included": { "balance_usd": 52.5, "allowance_usd": 60.0, "spent_usd": 7.5 },
     "purchased_balance_usd": 0.0
   },
   "usage": {
@@ -229,7 +248,7 @@ than the package version. Fields that do not apply, or could not be read, are
     "from": "2025-12-11T00:00:00Z",
     "until": "2026-01-10T12:00:00Z",
     "requests": 120,
-    "cost_usd": 0.8,
+    "cost_usd": 8.0,
     "input_tokens": 50000,
     "cached_input_tokens": 10000,
     "output_tokens": 20000,
@@ -237,7 +256,7 @@ than the package version. Fields that do not apply, or could not be read, are
       {
         "model": "model-a",
         "requests": 60,
-        "cost_usd": 0.4,
+        "cost_usd": 4.0,
         "input_tokens": 25000,
         "cached_input_tokens": 5000,
         "output_tokens": 10000,
@@ -254,6 +273,11 @@ When reading it:
 
 - `usage` covers a fixed range ending now, not the quota period. What was used in
   the current period is `credits.included.spent_usd`.
+- On pay-as-you-go accounts every window is `null`, and so is
+  `credits.included`.
+- On plans from before the pricing change, `/api/usage` only reports request
+  counts for ranges that include their requests, so do not rely on costs and
+  tokens there.
 - `share_pct` is a share of the cost, or of the requests when nothing was billed.
 - `other` combines the models beyond the ten that `/api/usage` lists one by one.
 - `warnings[].code` is stable: `balance_unavailable`, `usage_unavailable`,

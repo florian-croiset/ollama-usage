@@ -25,8 +25,8 @@ class CurrentPlanTest(unittest.TestCase):
         self.assertIsNone(self.report.windows.session)
 
     def test_credits_and_usage_are_read(self) -> None:
-        self.assertEqual(self.report.plan, "free")
-        self.assertEqual(self.report.credits.included.spent_usd, 0.625)
+        self.assertEqual(self.report.plan, "pro")
+        self.assertEqual(self.report.credits.included.spent_usd, 7.5)
         usage = self.report.usage
         self.assertEqual(usage.range, "30d")
         self.assertEqual(usage.requests, 120)
@@ -39,7 +39,7 @@ class CurrentPlanTest(unittest.TestCase):
 
     def test_to_dict_cannot_alter_the_report(self) -> None:
         self.report.to_dict()["plan"] = "changed"
-        self.assertEqual(self.report.to_dict()["plan"], "free")
+        self.assertEqual(self.report.to_dict()["plan"], "pro")
 
     def test_the_report_is_read_only(self) -> None:
         with self.assertRaises(AttributeError):
@@ -62,6 +62,15 @@ class LegacyPlanTest(unittest.TestCase):
         self.assertEqual([name for name, _ in report.windows.items()], ["session", "weekly"])
         self.assertIsNone(report.credits.included)
         self.assertEqual(report.credits.purchased_balance_usd, 2.5)
+
+
+class PayAsYouGoTest(unittest.TestCase):
+    def test_there_is_no_window_and_no_included_credits(self) -> None:
+        report = Report.from_dict(load("pay_as_you_go"))
+        self.assertEqual(list(report.windows.items()), [])
+        self.assertIsNone(report.credits.included)
+        self.assertEqual(report.credits.purchased_balance_usd, 10.0)
+        self.assertFalse(report.warnings)
 
 
 class TimestampTest(unittest.TestCase):

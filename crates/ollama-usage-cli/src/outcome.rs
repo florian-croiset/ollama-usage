@@ -33,6 +33,12 @@ impl Outcome {
     }
 }
 
+/// Whether the balance was read and holds no window, as on a pay-as-you-go
+/// account, so that an alert has nothing to check.
+pub(crate) fn nothing_to_alert_on(report: &Report) -> bool {
+    report.credits.is_some() && report.windows.iter().next().is_none()
+}
+
 /// The windows at or above `threshold` percent, with their usage.
 pub(crate) fn reached(report: &Report, threshold: f64) -> impl Iterator<Item = (WindowKind, f64)> {
     report
@@ -68,6 +74,16 @@ mod tests {
         let reached: Vec<_> = reached(&report(), 12.5).collect();
         assert_eq!(reached, [(WindowKind::Monthly, 12.5)]);
         assert_eq!(super::reached(&report(), 13.0).count(), 0);
+    }
+
+    #[test]
+    fn a_pay_as_you_go_account_has_nothing_to_alert_on() {
+        let pay_as_you_go: Report =
+            serde_json::from_str(include_str!("../../../fixtures/reports/pay_as_you_go.json"))
+                .unwrap();
+        assert!(nothing_to_alert_on(&pay_as_you_go));
+        assert!(!nothing_to_alert_on(&report()));
+        assert_eq!(Outcome::of(&pay_as_you_go, Some(0.0)), Outcome::Ok);
     }
 
     #[test]

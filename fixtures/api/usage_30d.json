@@ -7,7 +7,7 @@
   "until": "2026-01-10T12:00:00Z",
   "totals": {
     "request_count": 120,
-    "usage_usd": 0.8,
+    "usage_usd": 8.0,
     "input_tokens": 50000,
     "cached_input_tokens": 10000,
     "output_tokens": 20000,
@@ -15,7 +15,7 @@
       {
         "model": "model-a",
         "request_count": 60,
-        "usage_usd": 0.4,
+        "usage_usd": 4.0,
         "input_tokens": 25000,
         "cached_input_tokens": 5000,
         "output_tokens": 10000
@@ -23,7 +23,7 @@
       {
         "model": "model-b",
         "request_count": 40,
-        "usage_usd": 0.3,
+        "usage_usd": 3.0,
         "input_tokens": 20000,
         "cached_input_tokens": 4000,
         "output_tokens": 8000
@@ -31,7 +31,7 @@
     ],
     "remainder": {
       "request_count": 20,
-      "usage_usd": 0.1,
+      "usage_usd": 1.0,
       "input_tokens": 5000,
       "cached_input_tokens": 1000,
       "output_tokens": 2000
@@ -43,7 +43,7 @@
       "until": "2026-01-11T00:00:00Z",
       "partial": true,
       "request_count": 0,
-      "usage_usd": 0,
+      "usage_usd": 0.0,
       "input_tokens": 0,
       "cached_input_tokens": 0,
       "output_tokens": 0,

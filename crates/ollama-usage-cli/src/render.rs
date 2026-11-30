@@ -200,13 +200,13 @@ mod tests {
         assert_eq!(
             render(CURRENT),
             "\
-Plan     free
+Plan     pro
 Monthly  [███░░░░░░░░░░░░░░░░░]   12.5%   resets in 21d 12h
-Credits  included $0.63 of $5.00 spent this cycle  ·  purchased $0.00 left
-Usage    last 30 days  ·  120 req  ·  $0.80
-           model-a       60 req  $0.40   50.0%
-           model-b       40 req  $0.30   37.5%
-           other models  20 req  $0.10   12.5%
+Credits  included $7.50 of $60.00 spent this cycle  ·  purchased $0.00 left
+Usage    last 30 days  ·  120 req  ·  $8.00
+           model-a       60 req  $4.00   50.0%
+           model-b       40 req  $3.00   37.5%
+           other models  20 req  $1.00   12.5%
 "
         );
     }

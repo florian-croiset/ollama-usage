@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
 
+### Changed
+- `--alert` warns on stderr when the account has no quota window to check
+- `examples/alert.py` watches the purchased credits of pay-as-you-go accounts
+
+### Fixed
+- Pay-as-you-go accounts, which free accounts became on 2026-11-09 and `/api/me`
+  still names `free`, no longer get a `monthly_allowance_missing` warning for
+  the zero allowance `/api/balance` reports
+
 
 ## [1.0.0-alpha.3] - 2026-11-08
 

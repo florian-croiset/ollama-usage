@@ -24,7 +24,7 @@
     "from": "2025-12-11T00:00:00Z",
     "until": "2026-01-10T12:00:00Z",
     "requests": 120,
-    "cost_usd": 0.8,
+    "cost_usd": 8.0,
     "input_tokens": 50000,
     "cached_input_tokens": 10000,
     "output_tokens": 20000,
@@ -32,7 +32,7 @@
       {
         "model": "model-a",
         "requests": 60,
-        "cost_usd": 0.4,
+        "cost_usd": 4.0,
         "input_tokens": 25000,
         "cached_input_tokens": 5000,
         "output_tokens": 10000,
@@ -41,7 +41,7 @@
       {
         "model": "model-b",
         "requests": 40,
-        "cost_usd": 0.3,
+        "cost_usd": 3.0,
         "input_tokens": 20000,
         "cached_input_tokens": 4000,
         "output_tokens": 8000,
@@ -50,7 +50,7 @@
     ],
     "other": {
       "requests": 20,
-      "cost_usd": 0.1,
+      "cost_usd": 1.0,
       "input_tokens": 5000,
       "cached_input_tokens": 1000,
       "output_tokens": 2000,

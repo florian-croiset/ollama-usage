@@ -52,8 +52,9 @@ class Window:
 class Windows:
     """The quota windows of a plan; those that do not apply are ``None``.
 
-    A current plan has ``monthly``. A plan subscribed before Ollama's 2026-08-31
-    pricing change has ``session`` (five hours) and ``weekly``.
+    Pro, Max and Team plans have ``monthly``. A plan subscribed before Ollama's
+    2026-08-31 pricing change has ``session`` (five hours) and ``weekly``. A
+    pay-as-you-go account has none.
     """
 
     monthly: Window | None
@@ -107,8 +108,8 @@ class Credits:
     """Credit balances, in US dollars.
 
     Attributes:
-        included: The plan's included credits; ``None`` on plans subscribed before
-            the pricing change.
+        included: The plan's included credits; ``None`` on pay-as-you-go
+            accounts and on plans subscribed before the pricing change.
         purchased_balance_usd: Remaining purchased credits that have not expired.
     """
 
