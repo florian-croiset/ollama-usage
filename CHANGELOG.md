@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
 
+### Removed
+- The Python package is no longer published on PyPI; install it from the GitHub
+  releases, as the README describes
+
 ### Changed
 - `--alert` warns on stderr when the account has no quota window to check
 - `examples/alert.py` watches the purchased credits of pay-as-you-go accounts
@@ -20,8 +24,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [1.0.0-alpha.3] - 2026-11-08
 
 ### Added
-- The Python package is published on PyPI as `ollama-cloud-usage`; as a
-  pre-release, it installs with `pip install --pre ollama-cloud-usage`
+- The Python package was published on PyPI as `ollama-cloud-usage`. It has since
+  been withdrawn: do not install it from there
 
 ### Fixed
 - Certificates are verified with the operating system's trust store instead of a
