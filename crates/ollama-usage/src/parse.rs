@@ -25,8 +25,10 @@ pub(crate) fn balance(body: &str) -> Result<Balance, EndpointError> {
     let wire: BalanceWire = from_json(body)?;
     let included = wire.included.unwrap_or_default();
     let mut warnings = Vec::new();
+    // A pay-as-you-go account still has a monthly period, with nothing in it.
+    let pay_as_you_go = included.allowance_usd == Some(0.0) && included.balance_usd == Some(0.0);
 
-    let (monthly, included_credits) = if included.is_monthly() {
+    let (monthly, included_credits) = if included.is_monthly() && !pay_as_you_go {
         match (included.balance_usd, included.allowance_usd) {
             (Some(balance), Some(allowance)) if allowance > 0.0 => {
                 let period = included.period.unwrap_or_default();
@@ -45,7 +47,7 @@ pub(crate) fn balance(body: &str) -> Result<Balance, EndpointError> {
             _ => {
                 warnings.push(Warning::new(
                     WarningCode::MonthlyAllowanceMissing,
-                    "the monthly period has no included allowance, so no percentage can be computed",
+                    "the monthly period has no usable included allowance, so no percentage can be computed",
                 ));
                 (None, None)
             }
@@ -59,7 +61,7 @@ pub(crate) fn balance(body: &str) -> Result<Balance, EndpointError> {
         session: included.session.and_then(LegacyWindowWire::into_window),
         weekly: included.weekly.and_then(LegacyWindowWire::into_window),
     };
-    if warnings.is_empty() && windows.iter().next().is_none() {
+    if !pay_as_you_go && warnings.is_empty() && windows.iter().next().is_none() {
         warnings.push(Warning::new(
             WarningCode::NoQuotaWindow,
             "/api/balance reported no quota window",
@@ -277,6 +279,8 @@ mod tests {
 
     const BALANCE_CURRENT: &str = include_str!("../../../fixtures/api/balance_current.json");
     const BALANCE_LEGACY: &str = include_str!("../../../fixtures/api/balance_legacy.json");
+    const BALANCE_PAY_AS_YOU_GO: &str =
+        include_str!("../../../fixtures/api/balance_pay_as_you_go.json");
     const USAGE_30D: &str = include_str!("../../../fixtures/api/usage_30d.json");
     const USAGE_EMPTY: &str = include_str!("../../../fixtures/api/usage_empty.json");
     const ME: &str = include_str!("../../../fixtures/api/me.json");
@@ -296,7 +300,7 @@ mod tests {
     fn the_included_spend_is_the_allowance_minus_the_balance() {
         let credits = balance(BALANCE_CURRENT).unwrap().credits;
         let included = credits.included.unwrap();
-        assert_eq!(included.spent_usd, 0.625);
+        assert_eq!(included.spent_usd, 7.5);
         assert_eq!(credits.purchased_balance_usd, Some(0.0));
     }
 
@@ -314,9 +318,18 @@ mod tests {
     }
 
     #[test]
-    fn a_zero_allowance_gives_no_percentage_and_says_why() {
+    fn a_pay_as_you_go_account_has_only_purchased_credits_and_no_warning() {
+        let balance = balance(BALANCE_PAY_AS_YOU_GO).unwrap();
+        assert_eq!(balance.windows, Windows::default());
+        assert_eq!(balance.credits.included, None);
+        assert_eq!(balance.credits.purchased_balance_usd, Some(10.0));
+        assert_eq!(balance.warnings, vec![]);
+    }
+
+    #[test]
+    fn a_balance_left_without_an_allowance_gives_no_percentage_and_says_why() {
         let body =
-            r#"{"included":{"balance_usd":0,"allowance_usd":0},"purchased":{"balance_usd":1}}"#;
+            r#"{"included":{"balance_usd":2,"allowance_usd":0},"purchased":{"balance_usd":1}}"#;
         let balance = balance(body).unwrap();
         assert_eq!(balance.windows.monthly, None);
         assert_eq!(balance.credits.included, None);
@@ -400,7 +413,7 @@ mod tests {
 
     #[test]
     fn the_plan_is_read_in_lower_case() {
-        assert_eq!(plan(ME).unwrap(), "free");
+        assert_eq!(plan(ME).unwrap(), "pro");
     }
 
     #[test]

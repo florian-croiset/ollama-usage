@@ -134,13 +134,13 @@
   <section>
     <h2>Example output</h2>
     <pre><code><span class="prompt">$ </span>ollama-usage
-Plan     free
+Plan     pro
 Monthly  [<span class="ok">███░░░░░░░░░░░░░░░░░</span>]   <span class="ok">12.5%</span>   resets in 21d 12h
-Credits  included $0.63 of $5.00 spent this cycle  ·  purchased $0.00 left
-Usage    last 30 days  ·  120 req  ·  $0.80
-           model-a       60 req  $0.40   50.0%
-           model-b       40 req  $0.30   37.5%
-           other models  20 req  $0.10   12.5%</code></pre>
+Credits  included $7.50 of $60.00 spent this cycle  ·  purchased $0.00 left
+Usage    last 30 days  ·  120 req  ·  $8.00
+           model-a       60 req  $4.00   50.0%
+           model-b       40 req  $3.00   37.5%
+           other models  20 req  $1.00   12.5%</code></pre>
     <p>The quota windows and credits come from <code>/api/balance</code>, and the requests, cost and tokens per model from <code>/api/usage</code>, both documented by Ollama. The plan name comes from <code>/api/me</code>, of which only the plan is read.</p>
   </section>
 
@@ -148,7 +148,7 @@ Usage    last 30 days  ·  120 req  ·  $0.80
     <h2>Features</h2>
     <dl>
       <dt>Every plan</dt>
-      <dd>Monthly included credits on current plans, session and weekly windows on plans from before the 2026-08-31 pricing change, and purchased credits.</dd>
+      <dd>Monthly included credits on Pro, Max and Team, session and weekly windows on plans from before the 2026-08-31 pricing change, and purchased credits, which are all a pay-as-you-go account has.</dd>
       <dt>Per-model usage</dt>
       <dd>Requests, cost and tokens over the last 24 hours, 7 days or 30 days with <code>--range</code>.</dd>
       <dt>Scripting</dt>

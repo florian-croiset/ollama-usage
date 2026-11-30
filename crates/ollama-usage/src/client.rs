@@ -264,9 +264,12 @@ mod tests {
 
     const BALANCE_CURRENT: &str = include_str!("../../../fixtures/api/balance_current.json");
     const BALANCE_LEGACY: &str = include_str!("../../../fixtures/api/balance_legacy.json");
+    const BALANCE_PAY_AS_YOU_GO: &str =
+        include_str!("../../../fixtures/api/balance_pay_as_you_go.json");
     const USAGE_30D: &str = include_str!("../../../fixtures/api/usage_30d.json");
     const ME: &str = include_str!("../../../fixtures/api/me.json");
     const REPORT_CURRENT: &str = include_str!("../../../fixtures/reports/current.json");
+    const REPORT_PAY_AS_YOU_GO: &str = include_str!("../../../fixtures/reports/pay_as_you_go.json");
     const REPORT_LEGACY: &str = include_str!("../../../fixtures/reports/legacy.json");
 
     const NOW: OffsetDateTime = datetime!(2026-01-10 12:00:00.250 UTC);
@@ -370,8 +373,18 @@ mod tests {
     }
 
     #[test]
+    fn a_pay_as_you_go_account_matches_the_reference_report() {
+        let api = healthy();
+        api.set("/api/balance", Reply::Status(200, BALANCE_PAY_AS_YOU_GO));
+        api.set("/api/me", Reply::Status(200, r#"{"Plan":"free"}"#));
+        let report = fetch(&api.client()).unwrap();
+        let expected: serde_json::Value = serde_json::from_str(REPORT_PAY_AS_YOU_GO).unwrap();
+        assert_eq!(json(&report), expected);
+    }
+
+    #[test]
     fn the_reference_reports_deserialize_back_to_reports() {
-        for golden in [REPORT_CURRENT, REPORT_LEGACY] {
+        for golden in [REPORT_CURRENT, REPORT_LEGACY, REPORT_PAY_AS_YOU_GO] {
             let report: Report = serde_json::from_str(golden).unwrap();
             assert_eq!(
                 json(&report),
@@ -444,7 +457,7 @@ mod tests {
         let after_an_hour = client
             .fetch_at(Range::Days30, NOW, start + Duration::from_hours(1))
             .unwrap();
-        assert_eq!(after_an_hour.plan.as_deref(), Some("free"));
+        assert_eq!(after_an_hour.plan.as_deref(), Some("pro"));
     }
 
     #[test]
@@ -540,7 +553,7 @@ mod tests {
         assert_eq!(report.windows, Windows::default());
         assert_eq!(report.credits, None);
         assert!(report.usage.is_some());
-        assert_eq!(report.plan.as_deref(), Some("free"));
+        assert_eq!(report.plan.as_deref(), Some("pro"));
         assert_eq!(
             report.warnings[0].message,
             "/api/balance: HTTP 503: temporarily unavailable"

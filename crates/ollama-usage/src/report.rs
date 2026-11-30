@@ -20,8 +20,9 @@ pub struct Report {
     /// Plan name in lower case (`"free"`, `"pro"`…), from the undocumented
     /// `/api/me`. `None` when it could not be read.
     pub plan: Option<String>,
-    /// Quota windows. A current plan has `monthly`; a plan subscribed before
-    /// Ollama's 2026-08-31 pricing change has `session` and `weekly`.
+    /// Quota windows. Pro, Max and Team plans have `monthly`; a plan subscribed
+    /// before Ollama's 2026-08-31 pricing change has `session` and `weekly`; a
+    /// pay-as-you-go account has none.
     pub windows: Windows,
     /// Credit balances. `None` when `/api/balance` failed.
     pub credits: Option<Credits>,
@@ -45,11 +46,12 @@ impl Report {
     }
 }
 
-/// The quota windows of a plan. Windows that do not apply to the plan are `None`.
+/// The quota windows of a plan. Windows that do not apply to the plan are `None`,
+/// as all of them are on a pay-as-you-go account.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Windows {
-    /// Included monthly usage, on current plans.
+    /// Included monthly usage, on Pro, Max and Team plans.
     pub monthly: Option<Window>,
     /// Five-hour window, on plans subscribed before the pricing change.
     pub session: Option<Window>,
@@ -117,8 +119,9 @@ pub struct Window {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Credits {
-    /// The plan's included credits. `None` on plans subscribed before the pricing
-    /// change, which have session and weekly windows instead.
+    /// The plan's included credits. `None` on pay-as-you-go accounts, and on
+    /// plans subscribed before the pricing change, which have session and weekly
+    /// windows instead.
     pub included: Option<IncludedCredits>,
     /// Remaining purchased credits that have not expired.
     pub purchased_balance_usd: Option<f64>,
