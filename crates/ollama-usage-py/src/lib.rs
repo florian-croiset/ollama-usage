@@ -71,8 +71,11 @@ fn run_cli(py: Python<'_>, args: Vec<String>) -> u8 {
     py.detach(|| ollama_usage_cli::run(args))
 }
 
+// Named through pyo3: its macro uses the function's own name, which Clippy
+// rejects when it starts with an underscore.
 #[pymodule]
-fn _ollama_usage(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_ollama_usage")]
+fn native_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyClient>()?;
     module.add_function(wrap_pyfunction!(run_cli, module)?)?;
     module.add("FetchError", module.py().get_type::<FetchError>())?;
